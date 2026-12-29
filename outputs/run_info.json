@@ -1,0 +1,157 @@
+{
+  "config": {
+    "seed": 7,
+    "output_dir": "outputs",
+    "threads": 0,
+    "data": {
+      "source": "csv",
+      "ticker": "NVDA",
+      "csv_path": "data/NVDA_daily.csv",
+      "start": "2004-01-01",
+      "end": null,
+      "train_start": "2005-01-01",
+      "train_end": "2019-12-31",
+      "val_end": "2021-12-31",
+      "synthetic_days": 5800,
+      "synthetic_seed": 2024
+    },
+    "reservoir": {
+      "size": 300,
+      "alphas": [
+        1.0,
+        1.5,
+        2.0
+      ],
+      "gains": [
+        0.05,
+        0.075,
+        0.1,
+        0.15,
+        0.2,
+        0.3,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        5.0,
+        7.5,
+        10.0
+      ],
+      "input_scale": 0.5,
+      "bias_scale": 0.2,
+      "leak": 1.0,
+      "ridge_grid": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "n_seeds": 5,
+      "lbfgs_max_iter": 200,
+      "lyapunov_burn_in": 100
+    },
+    "rnn": {
+      "hidden_size": 64,
+      "window": 60,
+      "gain_multiplier": 1.0,
+      "variants": [
+        {
+          "name": "LSTM-t",
+          "cell": "lstm",
+          "init": "default",
+          "alpha": null,
+          "head": "student_t"
+        },
+        {
+          "name": "RNN-N",
+          "cell": "rnn",
+          "init": "default",
+          "alpha": null,
+          "head": "normal"
+        },
+        {
+          "name": "RNN-t",
+          "cell": "rnn",
+          "init": "default",
+          "alpha": null,
+          "head": "student_t"
+        },
+        {
+          "name": "HT-RNN-t a=2.0",
+          "cell": "rnn",
+          "init": "alpha_stable",
+          "alpha": 2.0,
+          "head": "student_t"
+        },
+        {
+          "name": "HT-RNN-t a=1.5",
+          "cell": "rnn",
+          "init": "alpha_stable",
+          "alpha": 1.5,
+          "head": "student_t"
+        },
+        {
+          "name": "HT-RNN-t a=1.0",
+          "cell": "rnn",
+          "init": "alpha_stable",
+          "alpha": 1.0,
+          "head": "student_t"
+        }
+      ],
+      "n_seeds": 5,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0,
+      "batch_size": 128,
+      "max_epochs": 150,
+      "patience": 15,
+      "grad_clip": 1.0
+    },
+    "evaluation": {
+      "var_levels": [
+        0.01,
+        0.05
+      ],
+      "interval": 0.9,
+      "ewma_lambda": 0.94
+    },
+    "forecast": {
+      "horizon": 20,
+      "n_paths": 5000
+    }
+  },
+  "data": {
+    "source": "csv",
+    "path": "data/NVDA_daily.csv",
+    "sha256": "729279bc0f01b84edd4af6688593b61c87c64d7f7fb3746f1ab0a863ae78745e",
+    "first_date": "2004-01-02",
+    "last_date": "2026-11-13",
+    "rows": 5754
+  },
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "torch": "2.15.0+cu132",
+    "arch": "9.0.0",
+    "yfinance": "1.8.0",
+    "matplotlib": "3.11.2"
+  },
+  "runtime_seconds": 794.1,
+  "target_scale": 0.02094470050814639,
+  "garch_t": {
+    "mu": 0.0011122411107030378,
+    "omega": 2.1229122315921506e-06,
+    "alpha": 0.035420321937871986,
+    "beta": 0.9634976644201905,
+    "nu": 4.266002203622889
+  },
+  "static_t": {
+    "df": 3.1624314062574124,
+    "loc": 0.0010781428168795382,
+    "scale": 0.018888930409512644
+  },
+  "best_reservoir_alpha_by_validation": 1.5
+}

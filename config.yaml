@@ -1,0 +1,58 @@
+# Settings for heavy_rnn_finance.py. Every key is checked: a typo raises an error.
+# Run:  python heavy_rnn_finance.py run --config config.yaml
+
+seed: 7                # master seed; every random component derives its own stream from it
+output_dir: outputs
+threads: 0             # CPU threads for PyTorch (0 = PyTorch default)
+
+data:
+  source: csv          # csv (bundled snapshot) | yfinance (fresh download) | synthetic (imaginary company)
+  ticker: NVDA
+  csv_path: data/NVDA_daily.csv
+  start: "2004-01-01"  # the first year only warms the models up
+  end: null            # null = use everything available
+  train_start: "2005-01-01"   # samples belong to a split by the date of the day being forecast
+  train_end: "2019-12-31"     # 15 years of training data
+  val_end: "2021-12-31"       # 2020-2021 for model selection; everything later is the test period
+  synthetic_days: 5800
+  synthetic_seed: 2024
+
+reservoir:             # heavy-tailed echo state network (HT-ESN)
+  size: 300            # number of recurrent units
+  alphas: [1.0, 1.5, 2.0]     # tail index of the recurrent weights (2.0 = Gaussian)
+  gains: [0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 7.5, 10.0]
+  input_scale: 0.5
+  bias_scale: 0.2
+  leak: 1.0            # 1.0 = plain tanh network, as in the neuroscience papers
+  ridge_grid: [1.0e-2, 1.0e-1, 1.0, 10.0]   # L2 penalty on the readout weights (chosen on validation)
+  n_seeds: 5           # independent random reservoirs per setting
+  lbfgs_max_iter: 200
+  lyapunov_burn_in: 100
+
+rnn:                   # recurrent networks trained end to end
+  hidden_size: 64
+  window: 60           # trading days of history per sample
+  gain_multiplier: 1.0 # alpha-stable init uses gain = multiplier * finite-size critical gain g*
+  n_seeds: 5
+  learning_rate: 1.0e-3
+  weight_decay: 0.0
+  batch_size: 128
+  max_epochs: 150
+  patience: 15         # early stopping on validation NLL
+  grad_clip: 1.0
+  variants:
+    - {name: "LSTM-t", cell: lstm, init: default, head: student_t}
+    - {name: "RNN-N", cell: rnn, init: default, head: normal}
+    - {name: "RNN-t", cell: rnn, init: default, head: student_t}
+    - {name: "HT-RNN-t a=2.0", cell: rnn, init: alpha_stable, alpha: 2.0, head: student_t}
+    - {name: "HT-RNN-t a=1.5", cell: rnn, init: alpha_stable, alpha: 1.5, head: student_t}
+    - {name: "HT-RNN-t a=1.0", cell: rnn, init: alpha_stable, alpha: 1.0, head: student_t}
+
+evaluation:
+  var_levels: [0.01, 0.05]   # Value-at-Risk levels to backtest
+  interval: 0.90             # central prediction interval to check
+  ewma_lambda: 0.94          # RiskMetrics decay for the EWMA baseline
+
+forecast:              # Monte Carlo fan chart after the last day in the data
+  horizon: 20          # trading days
+  n_paths: 5000
